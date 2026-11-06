@@ -24,23 +24,27 @@ def projectile_formula(y0,vel,x):
 def calc_x_pos(idx, velx):
     return (idx+1)*(velx)
 
-def simulate_projectile(steps, x0, y0, vel):
+def simulate_projectile(x0, y0, vel, vel_steps):
     vx = vel.x
     vy = vel.y
     x = x0
     y = y0
-    for i in range(steps):
+    for i in range(vel_steps):
         vy += G
         x += vx
         y += vy
     return x,y
 
 
+RIGHT = 0
+LEFT = 1
+
 
 class Aimer:
-    def __init__(self, pos):
+    def __init__(self, pos, side):
         self.x = pos[0]
         self.y = pos[1]
+        self.side = side
         self.screen_pos = grid_to_screen(self.x, self.y)
 
         self.points = [AsciiGrid(1,1, 0,0) for _ in range(4)]
@@ -54,6 +58,9 @@ class Aimer:
         self.x = pos[0]
         self.y = pos[1]
 
+    def set_side(self, side):
+        self.side = side
+
     def update(self, force_update = False):
         self.screen_pos = grid_to_screen(self.x, self.y)
         if (mouse.is_dragging() ):#or force_update):
@@ -63,8 +70,13 @@ class Aimer:
 
     def update_vel_vec(self):
         self.mouse_vec = m.Vector2(mouse.x - self.screen_pos[0], mouse.y - self.screen_pos[1])
+        mvx = self.mouse_vec.x
         if (self.mouse_vec.y > 0):
-            self.mouse_vec.update(self.mouse_vec.x, 0)
+            self.mouse_vec.update(mvx, 0)
+
+        if ((self.side == RIGHT and mvx < 0) or (self.side == LEFT and mvx > 0)): 
+            self.mouse_vec.update(0, self.mouse_vec.y)
+        
         self.init_vel_vec = self.mouse_vec * 0.0025 * MAX_VEL
         self.init_vel_vec.clamp_magnitude_ip(MAX_VEL)
 
@@ -77,11 +89,13 @@ class Aimer:
             # sy = projectile_formula(sy, self.init_vel_vec, disp)
             # pt.x, pt.y = sx, sy
             pt.x, pt.y = 0, 0
-            pt.x, pt.y = simulate_projectile((idx+1)*2, pt.x, pt.y, self.init_vel_vec)
+            pt.x, pt.y = simulate_projectile(pt.x, pt.y, self.init_vel_vec, vel_steps=(idx+1))
 
 
-    def get_init_vel(self):
+    def get_init_vel(self) -> m.Vector2:
         return self.init_vel_vec.copy()
+
+
     
     def reset(self):
         for pt in self.points:
