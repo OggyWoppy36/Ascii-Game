@@ -19,18 +19,25 @@ CANNON_OFFSET[RIGHT] = (11,2)
 STRINGS[LEFT],_,_ = load_ascii(res_path("res/AsciiArt/Ship/side-left"))
 CANNON_OFFSET[LEFT] = (0,2)
 
+CANNON_BLIT_POS = ((9,2),(0,2))
 
 
-# def get_vector(dir,reverse=1):
-#     if dir == UP:
-#         return (0,-reverse)
-#     elif dir == LEFT:
-#         return (-reverse, 0)
-#     elif dir == DOWN:
-#         return (0,reverse)
-#     elif dir == RIGHT:
-#         return (reverse,0)
+CANNON_END_OFF = [
+    # RIGHT (dir 0)
+    [(2, 0), (2, 0), (2, 1)],
+    # LEFT (dir 1)
+    [(0, 0), (0, 0), (0, 1)]
+]
 
+CANNON_TEXTS = [[None for _ in range(3)] for _ in range(2)]
+for dir in range(2):
+    for ang in range(3):
+        cannon_str, _, _ = load_ascii((res_path(f"res/AsciiArt/Ship/Cannon/{dir}-{ang}")))
+        CANNON_TEXTS[dir][ang] = AsciiGrid(3, 2, 0 if dir == LEFT else 9, 2)
+        CANNON_TEXTS[dir][ang].set_texture(cannon_str, 10)
+
+BLANK_3X2 = AsciiGrid(3, 2)
+BLANK_3X2.set_texture("@@@@@@", 7)
 
 
 class Ship:
@@ -45,6 +52,12 @@ class Ship:
             self.textures[i].set_texture(STRINGS[i], 8)
             self.textures[i].set_col(5+i, 0, self.player+1)
 
+        _, cy = CANNON_OFFSET[0]
+        for i in range(3):
+            cx, _ = CANNON_OFFSET[0]
+            self.textures[0].set_col(i+cx-2, cy+1, 10)
+            cx, _ = CANNON_OFFSET[1]
+            self.textures[1].set_col(i+cx, cy+1, 10)
 
         self.dir = RIGHT
 
@@ -72,8 +85,10 @@ class Ship:
 class PlayerShip(Ship):
     def __init__(self, x, y):
         super().__init__(x, y, player=1)
+        self.cannon_ang = 1
         self.aimer = Aimer(self.get_cannon_pos(), self.dir)
         self.canmove = True
+        self.cannon_text = CANNON_TEXTS[self.dir][self.cannon_ang]
 
     def get_cannon_pos(self):
         blit_x, blit_y = CANNON_BLIT_POS[self.dir]
@@ -100,8 +115,29 @@ class PlayerShip(Ship):
         if self.cannonball is not None:
             self.cannonball.update()
 
+    def update_texture(self):
+        for i in range(2):
+            self.textures[i].blit(BLANK_3X2, CANNON_BLIT_POS[i][0], CANNON_BLIT_POS[i][1])
+
+        vel = self.aimer.get_init_vel()
         
-        def update(self):
+        if (vel.magnitude_squared() > 0.001):
+            angle = abs(vel.as_polar()[1])
+            
+            up_margin = 10
+            low_margin = 25
+            if abs(angle-90) <= up_margin:
+                self.cannon_ang = 0
+            elif angle <= low_margin or angle >= 180-low_margin:
+                self.cannon_ang = 2
+            else:
+                self.cannon_ang = 1
+
+        self.cannon_text = CANNON_TEXTS[self.dir][self.cannon_ang]
+        blit_x, blit_y = CANNON_BLIT_POS[self.dir]
+        self.textures[self.dir].blit(self.cannon_text, blit_x, blit_y)
+
+    def update(self):
         if self.canmove:
             keys = get_pressed_keys()
 
@@ -112,5 +148,6 @@ class PlayerShip(Ship):
                 self.dir = RIGHT
                 self.move((1, 0))
 
+        self.update_texture()
         self.update_aimer()
 

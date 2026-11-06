@@ -25,7 +25,7 @@ def grid_to_screen(x,y,center=True):
 COLOR_PALETTE = [
     (0, 0, 0),       # 0: Black
     (255, 255, 255), # 1: White
-    (0, 255, 0),     # 2: Green
+    (20, 200, 80),     # 2: Green
     (255, 0, 0),     # 3: Red
     (0, 0, 255),     # 4: Blue
     (255, 255, 0),   # 5: Yellow
@@ -33,6 +33,7 @@ COLOR_PALETTE = [
     (150,180,255),   # 7: Light Blue
     (160,120,10),    # 8: Brown
     (70,100,230),    # 9: Med Blue
+    (100,100,100),   # 10: Gray
 ] + [(200, 200, 200)] * (31-9)
 
 COLOR_BITS = 5 # COLS = 2^COLOR_BITS = 32
