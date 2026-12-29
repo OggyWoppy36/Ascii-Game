@@ -4,7 +4,8 @@ from pygame import K_LEFT, K_RIGHT, K_a, K_d
 from load_ascii import load_ascii
 from settings import grid_to_screen, res_path, MOUSE as mouse
 from aimer import Aimer
-from cannonball import Cannonball
+from harpoon import Harpoon
+
 
 RIGHT = 0
 LEFT = 1
@@ -45,12 +46,20 @@ class Ship:
         self.x = x
         self.y = y
         self.player = player
-        self.cannonball = None
+        self.harpoon = None
         self.textures = [None]*2
         for i in range(2):
             self.textures[i] = AsciiGrid(SIZE[0], SIZE[1], self.x, self.y)
             self.textures[i].set_texture(STRINGS[i], 8)
             self.textures[i].set_col(5+i, 0, self.player+1)
+            sx = 5+i
+            sy = 1
+            for j in range(3):
+                self.textures[i].set_col(sx,sy,1)
+                self.textures[i].set_col(sx,3,1)
+                sy += 1
+                sx += 1 if i==0 else -1
+
 
         _, cy = CANNON_OFFSET[0]
         for i in range(3):
@@ -70,8 +79,8 @@ class Ship:
         grid.blit(self.textures[self.dir], cent_x, cent_y)
         self.aimer.display(grid)
 
-        if self.cannonball is not None:
-            self.cannonball.display(grid)
+        if self.harpoon is not None:
+            self.harpoon.display(grid)
 
     def move(self, vec):
         self.x += vec[0]
@@ -95,25 +104,29 @@ class PlayerShip(Ship):
         local_x, local_y = CANNON_END_OFF[self.dir][self.cannon_ang]
         return self.x + blit_x + local_x, self.y + blit_y + local_y
 
-    def shoot_cannonball(self):
+    def shoot_harpoon(self):
         x, y = self.get_cannon_pos()
         screenx, screeny = grid_to_screen(x, y)
-        self.cannonball = Cannonball(self.player, screenx, screeny, self.aimer.get_init_vel())
+        self.harpoon = Harpoon(self.player, screenx, screeny, self.aimer.get_init_vel())
 
     def update_aimer(self):
         self.aimer.set_side(self.dir)
         self.aimer.set_pos(self.get_cannon_pos())
         self.aimer.update()
 
-        if self.cannonball is not None and self.cannonball.should_remove():
-            self.cannonball = None
+        if self.harpoon is not None and self.harpoon.should_remove():
+            self.harpoon = None
 
-        if mouse.double_clicked and self.cannonball is None and self.aimer.init_vel_mag_sq() >= 0.005:
-            self.shoot_cannonball()
+        if mouse.double_clicked and self.harpoon is None and self.aimer.init_vel_mag_sq() >= 0.005:
+            self.shoot_harpoon()
             self.aimer.reset()
 
-        if self.cannonball is not None:
-            self.cannonball.update()
+        if self.harpoon is not None:
+            self.harpoon.update()
+            # if self.harpoon.is_active():
+            #     self.canmove = False
+            # else:
+            #     self.canmove = True
 
     def update_texture(self):
         for i in range(2):
@@ -140,14 +153,21 @@ class PlayerShip(Ship):
     def update(self):
         if self.canmove:
             keys = get_pressed_keys()
-
+            self.moved = True
             if keys[K_LEFT] or keys[K_a]:
                 self.dir = LEFT
                 self.move((-1, 0))
             elif keys[K_RIGHT] or keys[K_d]:
                 self.dir = RIGHT
                 self.move((1, 0))
+            else: 
+                self.moved = False
 
-        self.update_texture()
         self.update_aimer()
+        if self.aimer.change_ship_dir != None and self.moved == False:
+            self.dir = self.aimer.change_ship_dir
+            
+        self.update_texture()
+       
+        
 

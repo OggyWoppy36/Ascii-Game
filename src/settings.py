@@ -41,7 +41,10 @@ BITMASK = (2**COLOR_BITS) - 1
 
 
 GRAVITY = 2
-MAX_VEL = 50
+MAX_VEL = 55
+POINT_COUNT = 3
+WATER_K_VAL = 0.01
+WATER_LEVEL = 25
 
 from mouse_tracker import MouseTracker
 
