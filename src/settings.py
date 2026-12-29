@@ -49,3 +49,8 @@ WATER_LEVEL = 25
 from mouse_tracker import MouseTracker
 
 MOUSE = MouseTracker()
+
+BIRD_LOW = 13
+BIRD_HIGH = 1
+BIRD_VEL_MIN = 0.5
+BIRD_VEL_MAX = 4

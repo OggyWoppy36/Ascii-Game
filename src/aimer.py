@@ -1,6 +1,6 @@
 from math import floor
 from ascii_grid import AsciiGrid
-from settings import FONT_SIZE as CHAR_H, CHAR_WIDTH as CHAR_W, GRAVITY as G, MAX_VEL, screen_to_grid, grid_to_screen
+from settings import FONT_SIZE as CHAR_H, CHAR_WIDTH as CHAR_W, GRAVITY as G, MAX_VEL, POINT_COUNT, screen_to_grid, grid_to_screen
 from settings import MOUSE as mouse
 from pygame import math as m
 
@@ -47,12 +47,13 @@ class Aimer:
         self.side = side
         self.screen_pos = grid_to_screen(self.x, self.y)
 
-        self.points = [AsciiGrid(1,1, 0,0) for _ in range(4)]
+        self.points = [AsciiGrid(1,1, 0,0) for _ in range(POINT_COUNT)]
         for pt in self.points:
             pt.set_texture("●",1)
 
         self.init_vel_vec = m.Vector2(0,0)
         self.mouse_vec = m.Vector2(0,0)
+        self.change_ship_dir = None
 
     def set_pos(self, pos):
         self.x = pos[0]
@@ -62,6 +63,7 @@ class Aimer:
         self.side = side
 
     def update(self, force_update = False):
+        self.change_ship_dir = None
         self.screen_pos = grid_to_screen(self.x, self.y)
         if (mouse.is_dragging() ):#or force_update):
             self.update_vel_vec()
@@ -76,6 +78,9 @@ class Aimer:
 
         if ((self.side == RIGHT and mvx < 0) or (self.side == LEFT and mvx > 0)): 
             self.mouse_vec.update(0, self.mouse_vec.y)
+            if (abs(mvx) > 32):
+                self.change_ship_dir = 0 if (mvx > 0) else 1
+                
         
         self.init_vel_vec = self.mouse_vec * 0.0025 * MAX_VEL
         self.init_vel_vec.clamp_magnitude_ip(MAX_VEL)

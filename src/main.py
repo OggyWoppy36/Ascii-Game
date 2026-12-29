@@ -2,7 +2,9 @@ import pygame
 from ascii_grid import AsciiGrid
 from settings import res_path,FRAMERATE,SCREEN_DIMENSIONS as SCREEN_DIMS, FONT_SIZE, CHAR_WIDTH, GRID_DIMENSIONS as GRID_DIMS, COLOR_PALETTE, MOUSE as mouse
 from ship import PlayerShip
+from bird import Bird
 import random
+
 
 pygame.display.init()
 pygame.font.init()
@@ -21,7 +23,8 @@ for x in range(sea.width):
 sky = AsciiGrid(screen_grid.width, 25, 0, 0)
 sky.set_texture("@" * sky.width*sky.height, 7)
 player = PlayerShip(30,20)
-
+birds = []
+birds.append(Bird())
 
 def render(grid):
     for y in range(grid.height):
@@ -46,8 +49,11 @@ while running:
     
     screen_grid.blit(sea)
     screen_grid.blit(sky)
-    player.display(screen_grid)
     player.update()
+    player.display(screen_grid)
+    for bird in birds:
+        bird.update()
+        bird.display(screen_grid)
     
     
     render(screen_grid)
