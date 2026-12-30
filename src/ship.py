@@ -112,7 +112,8 @@ class PlayerShip(Ship):
     def update_aimer(self):
         self.aimer.set_side(self.dir)
         self.aimer.set_pos(self.get_cannon_pos())
-        self.aimer.update()
+        if self.harpoon is None:
+            self.aimer.update()
 
         if self.harpoon is not None and self.harpoon.should_remove():
             self.harpoon = None
@@ -121,22 +122,23 @@ class PlayerShip(Ship):
             self.shoot_harpoon()
             self.aimer.reset()
 
+
+
         if self.harpoon is not None:
             self.harpoon.update()
-            # if self.harpoon.is_active():
-            #     self.canmove = False
-            # else:
-            #     self.canmove = True
+            if not self.harpoon.is_active and mouse.is_held():
+                if (self.harpoon.pull(self.get_cannon_pos())):
+                    self.harpoon = None
 
     def update_texture(self):
         for i in range(2):
             self.textures[i].blit(BLANK_3X2, CANNON_BLIT_POS[i][0], CANNON_BLIT_POS[i][1])
 
         vel = self.aimer.get_init_vel()
-        
+
         if (vel.magnitude_squared() > 0.001):
             angle = abs(vel.as_polar()[1])
-            
+
             up_margin = 10
             low_margin = 25
             if abs(angle-90) <= up_margin:
@@ -151,6 +153,7 @@ class PlayerShip(Ship):
         self.textures[self.dir].blit(self.cannon_text, blit_x, blit_y)
 
     def update(self):
+        self.canmove = self.harpoon is None
         if self.canmove:
             keys = get_pressed_keys()
             self.moved = True
@@ -160,14 +163,14 @@ class PlayerShip(Ship):
             elif keys[K_RIGHT] or keys[K_d]:
                 self.dir = RIGHT
                 self.move((1, 0))
-            else: 
+            else:
                 self.moved = False
 
         self.update_aimer()
         if self.aimer.change_ship_dir != None and self.moved == False:
             self.dir = self.aimer.change_ship_dir
-            
+
         self.update_texture()
-       
-        
+
+
 

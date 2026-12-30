@@ -35,6 +35,30 @@ def render(grid):
                 text_surface = font.render(char, True, color)
                 screen.blit(text_surface, (x * CHAR_WIDTH, y * FONT_SIZE))
             
+def draw_line(grid: AsciiGrid, a, b, col):
+    x=a[0]
+    y=a[1]
+    dx = abs(b[0] - a[0])
+    dy = -abs(b[1] - a[1])
+    sx = 1 if a[0] < b[0] else -1
+    sy = 1 if a[1] < b[1] else -1
+    err = dx + dy  # Error value e_xy
+    print("drawin" + str(dx))
+    while x >= 0 and y >= 0 and x < GRID_DIMS[0] and y < GRID_DIMS[1]:
+        if x == b[0] and y == b[1]:
+            break
+
+        grid.set(x,y,"#",col)
+        e2 = 2 * err
+        if e2 >= dy:
+            err += dy
+            x += sx
+        if e2 <= dx:
+            err += dx
+            y += sy
+
+
+    
 
 
 
@@ -45,14 +69,17 @@ while running:
             running = False
     mouse.update()    
     
-    screen.fill(0)
+    screen.fill(pygame.Color(20,20,80))
     
     screen_grid.blit(sea)
     screen_grid.blit(sky)
     player.update()
+    if player.harpoon is not None:
+        draw_line(screen_grid,player.get_cannon_pos(),player.harpoon.pos,1)
     player.display(screen_grid)
+
     for bird in birds:
-        bird.update()
+        bird.update(player.harpoon)
         bird.display(screen_grid)
     
     
